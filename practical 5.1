@@ -1,0 +1,178 @@
+const mongoose = require('mongoose');
+
+// MongoDB Connection
+mongoose.connect('mongodb://localhost:27017/studentDB', {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+.then(() => console.log('Connected to MongoDB'))
+.catch((err) => console.error('Connection error:', err));
+
+// Define Schema
+const studentSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  email: {
+    type: String,
+    required: true,
+    unique: true
+  },
+  age: {
+    type: Number,
+    min: 0
+  },
+  rollNumber: {
+    type: Number,
+    required: true
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
+// Create Model
+const Student = mongoose.model('Student', studentSchema);
+
+// CREATE - Insert single document
+async function createStudent() {
+  try {
+    const student = new Student({
+      name: 'John Doe',
+      email: 'john@example.com',
+      age: 20,
+      rollNumber: 101
+    });
+    const result = await student.save();
+    console.log('Student created:', result);
+  } catch (err) {
+    console.error('Error creating student:', err);
+  }
+}
+
+// CREATE - Insert multiple documents
+async function createMultipleStudents() {
+  try {
+    const result = await Student.insertMany([
+      { name: 'Alice Smith', email: 'alice@example.com', age: 21, rollNumber: 102 },
+      { name: 'Bob Johnson', email: 'bob@example.com', age: 22, rollNumber: 103 }
+    ]);
+    console.log('Multiple students created:', result);
+  } catch (err) {
+    console.error('Error creating students:', err);
+  }
+}
+
+// READ - Find all documents
+async function getAllStudents() {
+  try {
+    const students = await Student.find();
+    console.log('All students:', students);
+  } catch (err) {
+    console.error('Error fetching students:', err);
+  }
+}
+
+// READ - Find one document by condition
+async function getStudentByEmail(email) {
+  try {
+    const student = await Student.findOne({ email: email });
+    console.log('Student found:', student);
+  } catch (err) {
+    console.error('Error finding student:', err);
+  }
+}
+
+// READ - Find by ID
+async function getStudentById(id) {
+  try {
+    const student = await Student.findById(id);
+    console.log('Student by ID:', student);
+  } catch (err) {
+    console.error('Error finding student by ID:', err);
+  }
+}
+
+// UPDATE - Update by ID
+async function updateStudent(id) {
+  try {
+    const updated = await Student.findByIdAndUpdate(
+      id,
+      { $set: { age: 23, name: 'John Updated' } },
+      { new: true } // Returns updated document
+    );
+    console.log('Updated student:', updated);
+  } catch (err) {
+    console.error('Error updating student:', err);
+  }
+}
+
+// UPDATE - Update one document
+async function updateStudentByEmail(email) {
+  try {
+    const result = await Student.updateOne(
+      { email: email },
+      { $set: { age: 25 } }
+    );
+    console.log('Update result:', result);
+  } catch (err) {
+    console.error('Error updating student:', err);
+  }
+}
+
+// UPDATE - Update multiple documents
+async function updateMultipleStudents() {
+  try {
+    const result = await Student.updateMany(
+      { age: { $lt: 21 } },
+      { $set: { status: 'Young' } }
+    );
+    console.log('Multiple updates result:', result);
+  } catch (err) {
+    console.error('Error updating multiple students:', err);
+  }
+}
+
+// DELETE - Delete by ID
+async function deleteStudent(id) {
+  try {
+    const result = await Student.findByIdAndDelete(id);
+    console.log('Deleted student:', result);
+  } catch (err) {
+    console.error('Error deleting student:', err);
+  }
+}
+
+// DELETE - Delete one document
+async function deleteStudentByEmail(email) {
+  try {
+    const result = await Student.deleteOne({ email: email });
+    console.log('Delete result:', result);
+  } catch (err) {
+    console.error('Error deleting student:', err);
+  }
+}
+
+// DELETE - Delete multiple documents
+async function deleteMultipleStudents() {
+  try {
+    const result = await Student.deleteMany({ age: { $gt: 22 } });
+    console.log('Multiple deletes result:', result);
+  } catch (err) {
+    console.error('Error deleting multiple students:', err);
+  }
+}
+
+// Execute operations
+async function runOperations() {
+  await createStudent();
+  await createMultipleStudents();
+  await getAllStudents();
+  await getStudentByEmail('john@example.com');
+  // await updateStudent('YOUR_STUDENT_ID_HERE');
+  // await deleteStudent('YOUR_STUDENT_ID_HERE');
+}
+
+runOperations();
